@@ -1,44 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JARVIS">
+    <meta name="theme-color" content="#0a0015">
+    <meta name="format-detection" content="telephone=no">
     <title>Jarvis AI - Interface</title>
     <style>
+        :root {
+            --app-height: 100vh;
+        }
+
+        @supports (height: 100dvh) {
+            :root {
+                --app-height: 100dvh;
+            }
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            height: 100%;
+            background: #0a0015;
+        }
+
         body {
             margin: 0;
             padding: 0;
             background: linear-gradient(135deg, #0a0015 0%, #1a0033 50%, #0a0820 100%);
             color: #00d9ff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            height: var(--app-height);
             overflow: hidden;
-            /* Prevent body scroll */
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            /* Keep content clear of the notch / home indicator */
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         }
 
         #container {
             width: 90%;
             max-width: 500px;
-            /* Reduced from 800px */
-            height: 90vh;
-            /* Fixed height relative to viewport */
+            height: 90%;
             background: rgba(10, 0, 30, 0.7);
             border: 2px solid #b366ff;
             border-radius: 20px;
             box-shadow: 0 0 30px rgba(179, 102, 255, 0.3), inset 0 0 20px rgba(0, 217, 255, 0.1);
+            -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
             padding: 20px;
             display: flex;
             flex-direction: column;
             position: relative;
+            min-height: 0;
         }
 
         h1 {
             text-align: center;
             font-size: 2em;
-            /* Reduced font size */
             margin: 0 0 15px 0;
             text-transform: uppercase;
             letter-spacing: 5px;
@@ -46,33 +79,43 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+            -webkit-text-fill-color: transparent;
+            flex-shrink: 0;
         }
 
+        /* Avatar: square that shrinks with the available space */
         #avatar-container {
-            width: 100%;
-            height: 300px;
-            /* Reduced height */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 15px;
             position: relative;
+            width: min(100%, 38vh);
+            width: min(100%, 38dvh);
+            aspect-ratio: 1 / 1;
+            margin: 0 auto 15px;
+            flex-shrink: 0;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #avatar-container:active {
+            cursor: grabbing;
         }
 
         #avatar-canvas {
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 0, 0, 0) 0%, rgba(10, 0, 30, 0.8) 100%);
-            box-shadow: 0 0 30px rgba(179, 102, 255, 0.2);
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            background: radial-gradient(circle, rgba(179, 102, 255, 0.2) 0%, rgba(10, 0, 30, 0) 70%);
+            box-shadow: 0 0 50px rgba(179, 102, 255, 0.4), 0 0 100px rgba(0, 217, 255, 0.2);
+            touch-action: none;
         }
 
         #messages {
-            flex-grow: 1;
-            /* Take remaining space */
+            flex: 1 1 auto;
+            min-height: 60px;
             overflow-y: auto;
-            margin-bottom: 15px;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            margin: 0 0 15px 0;
             padding: 10px;
             border: 1px solid rgba(179, 102, 255, 0.3);
             border-radius: 10px;
@@ -80,7 +123,6 @@
             scrollbar-width: thin;
             scrollbar-color: #b366ff rgba(0, 0, 0, 0.3);
             list-style-type: none;
-            /* Added to match original */
         }
 
         #messages::-webkit-scrollbar {
@@ -102,6 +144,19 @@
             border-radius: 8px;
             line-height: 1.4;
             animation: fadeIn 0.3s ease;
+            overflow-wrap: anywhere;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
         }
 
         .user-message {
@@ -118,16 +173,33 @@
             color: #00d9ff;
         }
 
+        #inputForm {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
         input {
-            width: 60%;
-            padding: 12px;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 48px;
+            padding: 0 12px;
             background: rgba(20, 0, 40, 0.8);
             border: 2px solid #b366ff;
             color: #00d9ff;
             border-radius: 8px;
             outline: none;
-            font-size: 14px;
+            /* 16px or larger stops iOS Safari from zooming on focus */
+            font-size: 16px;
             transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input::placeholder {
+            color: rgba(0, 217, 255, 0.5);
         }
 
         input:focus {
@@ -136,34 +208,44 @@
         }
 
         button {
-            width: 20%;
-            /* Adjusted width */
-            padding: 12px;
+            flex: 0 0 auto;
+            height: 48px;
+            padding: 0 16px;
             background: linear-gradient(135deg, #b366ff 0%, #ff66d9 100%);
             color: #fff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 16px;
             transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
-        button:hover {
-            background: linear-gradient(135deg, #ff66d9 0%, #b366ff 100%);
-            box-shadow: 0 0 20px rgba(255, 102, 217, 0.6);
+        /* Only apply hover on devices that really hover (avoids sticky hover on iPhone) */
+        @media (hover: hover) {
+            button:hover {
+                background: linear-gradient(135deg, #ff66d9 0%, #b366ff 100%);
+                box-shadow: 0 0 20px rgba(255, 102, 217, 0.6);
+            }
+        }
+
+        button:active {
+            transform: scale(0.96);
         }
 
         #micButton {
-            width: 50px;
-            height: 50px;
+            width: 48px;
             padding: 0;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
-            margin-left: 10px;
         }
 
         #micButton.listening {
@@ -187,30 +269,64 @@
             font-size: 0.9em;
             color: #b366ff;
             text-align: center;
-            margin-top: 15px;
+            margin-top: 12px;
             text-transform: uppercase;
             letter-spacing: 2px;
+            flex-shrink: 0;
+            min-height: 1.2em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* Avatar Canvas */
-        #avatar-container {
-            position: relative;
-            width: 500px;
-            height: 500px;
-            margin: 0 auto 30px;
-            cursor: grab;
+        /* Phones: use the full screen */
+        @media (max-width: 600px) {
+            #container {
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                border-radius: 0;
+                border-width: 0;
+                padding: 12px;
+                box-shadow: none;
+            }
+
+            h1 {
+                font-size: 1.5em;
+                letter-spacing: 4px;
+                margin-bottom: 8px;
+            }
+
+            #avatar-container {
+                width: min(100%, 32vh);
+                width: min(100%, 32dvh);
+                margin-bottom: 10px;
+            }
+
+            #messages {
+                margin-bottom: 10px;
+            }
+
+            .status {
+                margin-top: 8px;
+                font-size: 0.75em;
+            }
         }
 
-        #avatar-container:active {
-            cursor: grabbing;
+        /* Keyboard open / short screens: hide the avatar so the chat stays usable */
+        @media (max-height: 480px) {
+            #avatar-container {
+                display: none;
+            }
+
+            h1 {
+                font-size: 1.2em;
+                margin-bottom: 6px;
+            }
         }
 
-        #avatar-canvas {
-            width: 100%;
-            height: 100%;
-            border-radius: 20px;
-            background: radial-gradient(circle, rgba(179, 102, 255, 0.2) 0%, rgba(10, 0, 30, 0) 70%);
-            box-shadow: 0 0 50px rgba(179, 102, 255, 0.4), 0 0 100px rgba(0, 217, 255, 0.2);
+        body.keyboard-open #avatar-container {
+            display: none;
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -226,11 +342,12 @@
             <canvas id="avatar-canvas"></canvas>
         </div>
         <ul id='messages'></ul>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <input type="text" id="messageText" autocomplete="off" placeholder="Command or speak..." />
-            <button onclick="sendMessage()">SEND</button>
-            <button id="micButton" onclick="toggleVoiceInput()" title="Voice Input">🎤</button>
-        </div>
+        <form id="inputForm" action="#" autocomplete="off">
+            <input type="text" id="messageText" autocomplete="off" autocorrect="on" autocapitalize="sentences"
+                enterkeyhint="send" placeholder="Ask JARVIS..." />
+            <button type="submit" id="sendButton">SEND</button>
+            <button type="button" id="micButton" title="Voice Input" aria-label="Voice input">🎤</button>
+        </form>
         <div class="status" id="status">Connecting...</div>
     </div>
     <script>
@@ -304,7 +421,14 @@
                         errorMsg = 'Microphone not found or not working';
                         break;
                     case 'not-allowed':
-                        errorMsg = 'Microphone permission denied';
+                    case 'service-not-allowed':
+                        errorMsg = 'Mic/Speech permission denied (check Settings > Safari, and that Siri is on)';
+                        break;
+                    case 'aborted':
+                        errorMsg = 'Voice input stopped';
+                        break;
+                    case 'network':
+                        errorMsg = 'Speech service unreachable';
                         break;
                     default:
                         errorMsg = 'Error: ' + event.error;
@@ -344,8 +468,11 @@
         function toggleVoiceInput() {
             console.log('🎤 Microphone button clicked');
 
+            // Unlock audio while we're inside a user gesture (required by iOS Safari)
+            unlockAudio();
+
             if (!recognition) {
-                alert('Voice input is not supported in this browser. Please use Chrome or Edge.');
+                alert('Voice input is not supported in this browser. On iPhone, use Safari (iOS 14.5+) over HTTPS with Siri enabled, or use the keyboard dictation button.');
                 return;
             }
 
@@ -394,8 +521,14 @@
                 antialias: true,
                 powerPreference: 'high-performance'
             });
-            renderer.setSize(500, 500);
-            renderer.setPixelRatio(window.devicePixelRatio); // HD rendering
+            // Cap pixel ratio: iPhones report 3x, which is costly for little visual gain
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            resizeRenderer();
+            if (window.ResizeObserver) {
+                new ResizeObserver(resizeRenderer).observe(document.getElementById('avatar-container'));
+            } else {
+                window.addEventListener('resize', resizeRenderer);
+            }
             renderer.setClearColor(0x000000, 0);
             renderer.shadowMap.enabled = true;
 
@@ -641,14 +774,40 @@
             isAvatarReady = true;
             console.log('JARVIS Arc Reactor avatar created successfully');
 
-            // Mouse interaction - moved inside initAvatar to access canvas
-            canvas.addEventListener('mousedown', (e) => {
+            // Pointer interaction (mouse + touch) - inside initAvatar to access canvas
+            const startDrag = (x, y) => {
                 isDragging = true;
-                previousMouseX = e.clientX;
-                previousMouseY = e.clientY;
-            });
+                previousMouseX = x;
+                previousMouseY = y;
+            };
+            const endDrag = () => { isDragging = false; };
 
-            canvas.addEventListener('mousemove', (e) => {
+            if (window.PointerEvent) {
+                canvas.addEventListener('pointerdown', (e) => {
+                    startDrag(e.clientX, e.clientY);
+                    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+                });
+                canvas.addEventListener('pointermove', (e) => onDragMove(e));
+                canvas.addEventListener('pointerup', endDrag);
+                canvas.addEventListener('pointercancel', endDrag);
+            } else {
+                canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+                canvas.addEventListener('mousemove', (e) => onDragMove(e));
+                canvas.addEventListener('mouseup', endDrag);
+                canvas.addEventListener('mouseleave', endDrag);
+                canvas.addEventListener('touchstart', (e) => {
+                    const t = e.touches[0];
+                    startDrag(t.clientX, t.clientY);
+                }, { passive: true });
+                canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    onDragMove(e.touches[0]);
+                }, { passive: false });
+                canvas.addEventListener('touchend', endDrag);
+                canvas.addEventListener('touchcancel', endDrag);
+            }
+
+            function onDragMove(e) {
                 if (isDragging && avatar) {
                     const deltaX = e.clientX - previousMouseX;
                     const deltaY = e.clientY - previousMouseY;
@@ -662,17 +821,18 @@
                     previousMouseX = e.clientX;
                     previousMouseY = e.clientY;
                 }
-            });
-
-            canvas.addEventListener('mouseup', () => {
-                isDragging = false;
-            });
-
-            canvas.addEventListener('mouseleave', () => {
-                isDragging = false;
-            });
+            }
 
             animateAvatar();
+        }
+
+        function resizeRenderer() {
+            if (!renderer) return;
+            const container = document.getElementById('avatar-container');
+            const size = Math.round(Math.min(container.clientWidth, container.clientHeight));
+            if (size > 0) {
+                renderer.setSize(size, size, false); // CSS controls display size
+            }
         }
 
         // Mouse interaction
@@ -835,35 +995,58 @@
         // Initialize avatar on page load
         window.addEventListener('load', initAvatar);
 
-        // ========== WEBSOCKET & AUDIO ==========
-        var client_id = Date.now()
-        // Use wss:// for HTTPS (ngrok) and ws:// for HTTP (localhost)
-        var wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        var ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws/${client_id}`);
-        var statusDiv = document.getElementById('status');
+        // ========== AUDIO (iOS-safe) ==========
+        // iOS Safari only lets audio start from a user gesture. We create/resume a single
+        // AudioContext on the first tap, then play every TTS chunk through it with
+        // decodeAudioData, which keeps working for later chunks without further taps.
+        let audioUnlocked = false;
 
-        ws.onopen = function (event) {
-            statusDiv.innerText = "SYSTEM ONLINE";
-            statusDiv.style.color = "#00ffcc";
-        };
-
-        ws.binaryType = 'arraybuffer';
-
-        ws.onmessage = function (event) {
-            if (typeof event.data === 'string') {
-                var messages = document.getElementById('messages')
-                var message = document.createElement('li')
-                var content = document.createTextNode(event.data)
-                message.appendChild(content)
-                messages.appendChild(message)
-                messages.scrollTop = messages.scrollHeight;
-            } else if (event.data instanceof ArrayBuffer) {
-                // Add audio chunk to queue
-                audioQueue.enqueue(event.data);
+        function ensureAudioContext() {
+            if (!audioContext) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return null;
+                audioContext = new Ctx();
+                audioAnalyser = audioContext.createAnalyser();
+                audioAnalyser.fftSize = 256;
+                audioDataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+                audioAnalyser.connect(audioContext.destination);
             }
-        };
+            return audioContext;
+        }
 
-        // ========== AUDIO QUEUE SYSTEM ==========
+        function unlockAudio() {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            if (ctx.state !== 'running') {
+                ctx.resume().catch(() => { });
+            }
+            if (!audioUnlocked) {
+                // Play one silent sample inside the gesture to fully unlock output on iOS
+                try {
+                    const buffer = ctx.createBuffer(1, 1, 22050);
+                    const src = ctx.createBufferSource();
+                    src.buffer = buffer;
+                    src.connect(ctx.destination);
+                    src.start(0);
+                    audioUnlocked = true;
+                } catch (e) {
+                    console.warn('Audio unlock failed:', e);
+                }
+            }
+        }
+
+        ['touchend', 'click', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, unlockAudio, { passive: true });
+        });
+
+        // decodeAudioData: promise form isn't available on older Safari, so wrap the callback form
+        function decodeAudio(ctx, arrayBuffer) {
+            return new Promise((resolve, reject) => {
+                const p = ctx.decodeAudioData(arrayBuffer, resolve, reject);
+                if (p && typeof p.then === 'function') p.then(resolve, reject);
+            });
+        }
+
         const audioQueue = {
             queue: [],
             isPlaying: false,
@@ -875,7 +1058,7 @@
                 }
             },
 
-            playNext: function () {
+            playNext: async function () {
                 if (this.queue.length === 0) {
                     this.isPlaying = false;
                     return;
@@ -883,59 +1066,168 @@
 
                 this.isPlaying = true;
                 const audioData = this.queue.shift();
+                const ctx = ensureAudioContext();
 
-                var blob = new Blob([audioData], { type: 'audio/wav' });
-                var url = window.URL.createObjectURL(blob);
-                var audio = new Audio(url);
-
-                // Setup Web Audio API for visualization
-                if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                    audioAnalyser = audioContext.createAnalyser();
-                    audioAnalyser.fftSize = 256;
-                    audioDataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+                if (!ctx) {
+                    this.playWithElement(audioData);
+                    return;
                 }
 
-                // Connect audio to analyser
-                // Need to handle potential errors if context is suspended
-                if (audioContext.state === 'suspended') {
-                    audioContext.resume();
+                try {
+                    if (ctx.state !== 'running') {
+                        await ctx.resume();
+                    }
+                    const buffer = await decodeAudio(ctx, audioData.slice(0));
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(audioAnalyser);
+                    source.onended = () => this.playNext();
+                    source.start(0);
+                    if (ctx.state !== 'running') {
+                        statusDiv.innerText = 'TAP ANYWHERE TO ENABLE AUDIO';
+                    }
+                } catch (e) {
+                    console.error('Audio decode/play error:', e);
+                    this.playWithElement(audioData);
                 }
+            },
 
-                const source = audioContext.createMediaElementSource(audio);
-                source.connect(audioAnalyser);
-                audioAnalyser.connect(audioContext.destination);
-
-                audio.onended = function () {
-                    audioQueue.playNext();
+            // Fallback: plain <audio> element (no visualisation)
+            playWithElement: function (audioData) {
+                const url = URL.createObjectURL(new Blob([audioData], { type: 'audio/wav' }));
+                const audio = new Audio(url);
+                audio.setAttribute('playsinline', '');
+                const next = () => {
+                    URL.revokeObjectURL(url);
+                    this.playNext();
                 };
-
+                audio.onended = next;
+                audio.onerror = next;
                 audio.play().catch(e => {
-                    console.error("Audio play error:", e);
-                    audioQueue.playNext(); // Skip if error
+                    console.error('Audio play error:', e);
+                    statusDiv.innerText = 'TAP ANYWHERE TO ENABLE AUDIO';
+                    next();
                 });
             }
         };
 
-        ws.onclose = function (event) {
-            statusDiv.innerText = "CONNECTION LOST";
-            statusDiv.style.color = "red";
-        };
+        // ========== WEBSOCKET ==========
+        var client_id = Date.now();
+        // Use wss:// for HTTPS and ws:// for HTTP (localhost)
+        var wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        var statusDiv = document.getElementById('status');
+        var messagesEl = document.getElementById('messages');
+        var ws = null;
+        var reconnectDelay = 1000;
+        var reconnectTimer = null;
 
-        function sendMessage(event) {
-            var input = document.getElementById("messageText")
-            if (input.value.trim() !== "") {
-                ws.send(input.value)
-                input.value = ''
-            }
+        function addMessage(text, cls) {
+            var message = document.createElement('li');
+            if (cls) message.className = cls;
+            message.appendChild(document.createTextNode(text));
+            messagesEl.appendChild(message);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
         }
 
-        // Allow Enter key to send
-        document.getElementById("messageText").addEventListener("keyup", function (event) {
-            if (event.key === "Enter") {
-                sendMessage();
+        function connect() {
+            clearTimeout(reconnectTimer);
+            if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+
+            statusDiv.innerText = 'Connecting...';
+            statusDiv.style.color = '#b366ff';
+            ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws/${client_id}`);
+            ws.binaryType = 'arraybuffer';
+
+            ws.onopen = function () {
+                reconnectDelay = 1000;
+                statusDiv.innerText = 'SYSTEM ONLINE';
+                statusDiv.style.color = '#00ffcc';
+            };
+
+            ws.onmessage = function (event) {
+                if (typeof event.data === 'string') {
+                    addMessage(event.data, 'bot-message');
+                } else if (event.data instanceof ArrayBuffer) {
+                    audioQueue.enqueue(event.data);
+                }
+            };
+
+            ws.onclose = function () {
+                statusDiv.innerText = 'CONNECTION LOST - RECONNECTING...';
+                statusDiv.style.color = 'red';
+                scheduleReconnect();
+            };
+
+            ws.onerror = function () {
+                try { ws.close(); } catch (e) { }
+            };
+        }
+
+        function scheduleReconnect() {
+            clearTimeout(reconnectTimer);
+            if (document.hidden) return; // reconnect when the tab comes back
+            reconnectTimer = setTimeout(connect, reconnectDelay);
+            reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+        }
+
+        // iOS suspends background tabs and drops sockets; reconnect when we come back
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                reconnectDelay = 1000;
+                connect();
+                if (audioContext && audioContext.state !== 'running') {
+                    audioContext.resume().catch(() => { });
+                }
             }
         });
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) connect(); // restored from back/forward cache
+        });
+        window.addEventListener('online', connect);
+
+        connect();
+
+        function sendMessage() {
+            var input = document.getElementById('messageText');
+            var text = input.value.trim();
+            if (text === '') return;
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                statusDiv.innerText = 'NOT CONNECTED - RETRYING...';
+                statusDiv.style.color = 'red';
+                connect();
+                return;
+            }
+            unlockAudio();
+            ws.send(text);
+            addMessage(text, 'user-message');
+            input.value = '';
+        }
+
+        // Form submit handles the Send button and the keyboard's "send"/return key
+        document.getElementById('inputForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            sendMessage();
+        });
+        document.getElementById('micButton').addEventListener('click', toggleVoiceInput);
+
+        // ========== iOS KEYBOARD HANDLING ==========
+        // When the on-screen keyboard opens, fit the layout to the visible area so the
+        // input stays on screen, and hide the avatar to leave room for messages.
+        (function () {
+            const vv = window.visualViewport;
+            if (!vv) return;
+            function onViewportChange() {
+                const keyboardOpen = vv.height < window.innerHeight * 0.75;
+                document.body.classList.toggle('keyboard-open', keyboardOpen);
+                document.documentElement.style.setProperty('--app-height', keyboardOpen ? vv.height + 'px' : '');
+                if (keyboardOpen) {
+                    window.scrollTo(0, 0);
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                }
+            }
+            vv.addEventListener('resize', onViewportChange);
+            vv.addEventListener('scroll', onViewportChange);
+        })();
     </script>
 </body>
 
