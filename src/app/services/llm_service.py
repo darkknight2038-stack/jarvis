@@ -7,7 +7,7 @@ class GeminiService:
             print("WARNING: GEMINI_API_KEY not found in environment variables.")
         else:
             genai.configure(api_key=settings.GEMINI_API_KEY)
-            self.model = genai.GenerativeModel('gemini-2.0-flash')
+            self.model = genai.GenerativeModel('gemini-flash-latest')
             
             # JARVIS personality system prompt
             self.system_prompt = """You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), Tony Stark's AI assistant from Iron Man.
